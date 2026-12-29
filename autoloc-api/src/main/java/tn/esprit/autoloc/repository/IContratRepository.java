@@ -9,6 +9,9 @@ import tn.esprit.autoloc.domain.Contrat;
 
 public interface IContratRepository extends JpaRepository<Contrat, Long> {
 
+    // Keyword : liste des contrats d'un client selon son nom et son prénom
+    List<Contrat> findByReservationClientNomAndReservationClientPrenom(String nom, String prenom);
+
     @Query("""
             SELECT c FROM Contrat c
             JOIN FETCH c.reservation r

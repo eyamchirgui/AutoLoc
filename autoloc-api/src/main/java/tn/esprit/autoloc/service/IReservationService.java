@@ -1,5 +1,6 @@
 package tn.esprit.autoloc.service;
 
+import java.time.LocalDate;
 import java.util.List;
 import tn.esprit.autoloc.dto.ReservationRequest;
 import tn.esprit.autoloc.dto.ReservationResponse;
@@ -20,4 +21,10 @@ public interface IReservationService {
     ReservationResponse affecterReservationAClient(Long idReservation, String nom, String prenom);
 
     ReservationResponse creerReservationEtContratAssocie(ReservationWithContratRequestDTO requestDTO);
+
+    List<ReservationResponse> findByClientAndVehiculeAndDateFinBetween(
+            Long idClient,
+            Long idVehicule,
+            LocalDate dateDebut,
+            LocalDate dateFin);
 }

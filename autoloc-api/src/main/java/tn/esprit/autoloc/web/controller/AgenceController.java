@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.math.BigDecimal;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -14,10 +15,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.dto.AgenceRequest;
 import tn.esprit.autoloc.dto.AgenceResponse;
+import tn.esprit.autoloc.dto.ChiffreAffairesAgenceResponse;
 import tn.esprit.autoloc.service.IAgenceService;
 
 @Tag(name = "Agences", description = "Gestion des agences de location")
@@ -50,6 +53,23 @@ public class AgenceController {
     @GetMapping
     public List<AgenceResponse> findAll() {
         return agenceService.findAll();
+    }
+
+    @Operation(summary = "Agences ayant un contrat au-dessus d'un montant",
+            description = "Requête keyword retournant les agences possédant au moins un contrat dont le montant total est supérieur au seuil fourni.")
+    @ApiResponse(responseCode = "200", description = "Liste des agences correspondantes")
+    @ApiResponse(responseCode = "400", description = "Montant invalide")
+    @GetMapping("/contrats-superieurs")
+    public List<AgenceResponse> findByContratMontantSuperieurA(@RequestParam BigDecimal montant) {
+        return agenceService.findByContratMontantSuperieurA(montant);
+    }
+
+    @Operation(summary = "Chiffre d'affaires par agence",
+            description = "Requête JPQL retournant le chiffre d'affaires (somme des montants de contrats) de chaque agence.")
+    @ApiResponse(responseCode = "200", description = "Chiffre d'affaires calculé par agence")
+    @GetMapping("/chiffre-affaires")
+    public List<ChiffreAffairesAgenceResponse> calculerChiffreAffairesParAgence() {
+        return agenceService.calculerChiffreAffairesParAgence();
     }
 
     @Operation(summary = "Modifier une agence", description = "Met à jour les attributs modifiables d'une agence.")

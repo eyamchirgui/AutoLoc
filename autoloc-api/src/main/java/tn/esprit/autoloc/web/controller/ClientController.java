@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.dto.ClientRequest;
 import tn.esprit.autoloc.dto.ClientResponse;
+import tn.esprit.autoloc.dto.TopClientResponse;
 import tn.esprit.autoloc.service.IClientService;
 
 @Tag(name = "Clients", description = "Gestion des clients")
@@ -50,6 +51,14 @@ public class ClientController {
     @GetMapping
     public List<ClientResponse> findAll() {
         return clientService.findAll();
+    }
+
+    @Operation(summary = "Top 5 des clients par nombre de réservations",
+            description = "Requête JPQL retournant les 5 clients ayant le plus grand nombre de réservations.")
+    @ApiResponse(responseCode = "200", description = "Top 5 des clients")
+    @GetMapping("/top5")
+    public List<TopClientResponse> findTop5ClientsByReservations() {
+        return clientService.findTop5ClientsByReservations();
     }
 
     @Operation(summary = "Modifier un client", description = "Met à jour les attributs modifiables d'un client.")

@@ -2,6 +2,7 @@ package tn.esprit.autoloc.service;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -105,6 +106,32 @@ public class ContratServiceImpl implements IContratService {
             reservation.setStatut(StatutReservation.CONFIRMEE);
         }
         return contratMapper.toResponse(contratRepository.save(contrat));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratResponse> findByClientNomAndPrenom(String nom, String prenom) {
+        if (nom == null || nom.isBlank() || prenom == null || prenom.isBlank()) {
+            throw new IllegalArgumentException("Le nom et le prénom du client sont obligatoires");
+        }
+        return contratRepository.findByReservationClientNomAndReservationClientPrenom(nom.trim(), prenom.trim())
+                .stream()
+                .map(contratMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ContratResponse> findContratsArrivantAEcheanceSousNHeures(int heures) {
+        if (heures < 0) {
+            throw new IllegalArgumentException("Le nombre d'heures ne peut pas être négatif");
+        }
+        LocalDate today = LocalDate.now();
+        LocalDate horizon = LocalDateTime.now().plusHours(heures).toLocalDate();
+        return contratRepository.findContratsArrivantAEcheance(today, horizon)
+                .stream()
+                .map(contratMapper::toResponse)
+                .toList();
     }
 
     private Contrat getOrThrow(Long id) {

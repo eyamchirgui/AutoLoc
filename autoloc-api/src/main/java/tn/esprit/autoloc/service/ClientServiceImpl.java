@@ -3,11 +3,13 @@ package tn.esprit.autoloc.service;
 import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Client;
 import tn.esprit.autoloc.dto.ClientRequest;
 import tn.esprit.autoloc.dto.ClientResponse;
+import tn.esprit.autoloc.dto.TopClientResponse;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.mapper.ClientMapper;
 import tn.esprit.autoloc.repository.IClientRepository;
@@ -63,6 +65,12 @@ public class ClientServiceImpl implements IClientService {
             throw new ResourceNotFoundException("Client", id);
         }
         clientRepository.deleteById(id);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<TopClientResponse> findTop5ClientsByReservations() {
+        return clientRepository.findTopClientsByReservationCount(PageRequest.of(0, 5));
     }
 
     private Client getOrThrow(Long id) {
